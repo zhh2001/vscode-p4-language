@@ -1,0 +1,307 @@
+{
+  "Header Definition": {
+    "prefix": "header",
+    "description": "Define a P4 header type",
+    "body": [
+      "header ${1:name}_t {",
+      "\t${2:bit<${3:8}>  ${4:field};}",
+      "}"
+    ]
+  },
+  "Struct Definition": {
+    "prefix": "struct",
+    "description": "Define a P4 struct type",
+    "body": [
+      "struct ${1:name}_t {",
+      "\t${2:type} ${3:field};",
+      "}"
+    ]
+  },
+  "Parser": {
+    "prefix": "parser",
+    "description": "Define a P4 parser with start state",
+    "body": [
+      "parser ${1:MyParser}(packet_in ${2:pkt},",
+      "                ${3/(.)/${1:/downcase}/}out ${4:headers_t} ${5:hdr},",
+      "                inout ${6:metadata_t} ${7:meta},",
+      "                inout ${8:standard_metadata_t} ${9:standard_metadata}) {",
+      "",
+      "\tstate start {",
+      "\t\ttransition ${10:parse_ethernet};",
+      "\t}",
+      "",
+      "\tstate ${10} {",
+      "\t\t${2}.extract(${5}.${11:ethernet});",
+      "\t\ttransition select(${5}.${11}.${12:etherType}) {",
+      "\t\t\t${13:0x0800} : ${14:parse_ipv4};",
+      "\t\t\tdefault : accept;",
+      "\t\t}",
+      "\t}",
+      "",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Parser State": {
+    "prefix": "state",
+    "description": "Define a parser state",
+    "body": [
+      "state ${1:state_name} {",
+      "\t${2:pkt}.extract(${3:hdr}.${4:header});",
+      "\ttransition ${5:accept};",
+      "}"
+    ]
+  },
+  "Control": {
+    "prefix": "control",
+    "description": "Define a P4 control block",
+    "body": [
+      "control ${1:MyControl}(inout ${2:headers_t} ${3:hdr},",
+      "                 inout ${4:metadata_t} ${5:meta},",
+      "                 inout ${6:standard_metadata_t} ${7:standard_metadata}) {",
+      "",
+      "\taction ${8:drop}() {",
+      "\t\tmark_to_drop(${7});",
+      "\t}",
+      "",
+      "\t$0",
+      "",
+      "\tapply {",
+      "\t}",
+      "}"
+    ]
+  },
+  "Action": {
+    "prefix": "action",
+    "description": "Define a P4 action",
+    "body": [
+      "action ${1:action_name}(${2:bit<${3:32}> ${4:param}}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Table": {
+    "prefix": "table",
+    "description": "Define a P4 table with key, actions, size, and default_action",
+    "body": [
+      "table ${1:table_name} {",
+      "\tkey = {",
+      "\t\t${2:hdr.field} : ${3|exact,lpm,ternary,range,optional|};",
+      "\t}",
+      "\tactions = {",
+      "\t\t${4:action_name};",
+      "\t\tNoAction;",
+      "\t}",
+      "\tsize = ${5:1024};",
+      "\tdefault_action = ${6:NoAction}();",
+      "}"
+    ]
+  },
+  "Table Key Entry": {
+    "prefix": "key",
+    "description": "Add a key entry to a table",
+    "body": [
+      "${1:hdr.field} : ${2|exact,lpm,ternary,range,optional|};"
+    ]
+  },
+  "Select": {
+    "prefix": "select",
+    "description": "Transition select statement",
+    "body": [
+      "transition select(${1:field}) {",
+      "\t${2:value} : ${3:next_state};",
+      "\tdefault : ${4:accept};",
+      "}"
+    ]
+  },
+  "V1Switch Package": {
+    "prefix": "v1switch",
+    "description": "V1Switch architecture main package instantiation",
+    "body": [
+      "V1Switch(",
+      "\t${1:MyParser}(),",
+      "\t${2:MyVerifyChecksum}(),",
+      "\t${3:MyIngress}(),",
+      "\t${4:MyEgress}(),",
+      "\t${5:MyComputeChecksum}(),",
+      "\t${6:MyDeparser}()",
+      ") main;"
+    ]
+  },
+  "PSA Package": {
+    "prefix": "psa",
+    "description": "PSA architecture main package instantiation",
+    "body": [
+      "IngressPipeline(",
+      "\t${1:MyIngressParser}(),",
+      "\t${2:MyIngress}(),",
+      "\t${3:MyIngressDeparser}()",
+      ") ingress;",
+      "",
+      "EgressPipeline(",
+      "\t${4:MyEgressParser}(),",
+      "\t${5:MyEgress}(),",
+      "\t${6:MyEgressDeparser}()",
+      ") egress;",
+      "",
+      "PSA_Switch(",
+      "\tingress,",
+      "\tPacketReplicationEngine(),",
+      "\tegress,",
+      "\tBufferingQueueingEngine()",
+      ") main;"
+    ]
+  },
+  "Extern Declaration": {
+    "prefix": "extern",
+    "description": "Declare an extern object",
+    "body": [
+      "extern ${1:ExternName} {",
+      "\t${1}();",
+      "\t${2:void} ${3:method}(${4});",
+      "}"
+    ]
+  },
+  "Enum": {
+    "prefix": "enum",
+    "description": "Define an enum type",
+    "body": [
+      "enum ${1:bit<${2:8}>} ${3:EnumName} {",
+      "\t${4:VALUE1} = ${5:0},",
+      "\t${6:VALUE2} = ${7:1}",
+      "}"
+    ]
+  },
+  "Typedef": {
+    "prefix": "typedef",
+    "description": "Define a type alias",
+    "body": [
+      "typedef ${1:bit<${2:32}>} ${3:TypeName_t};"
+    ]
+  },
+  "Header Union": {
+    "prefix": "header_union",
+    "description": "Define a header union type",
+    "body": [
+      "header_union ${1:name}_u {",
+      "\t${2:header_a_t} ${3:a};",
+      "\t${4:header_b_t} ${5:b};",
+      "}"
+    ]
+  },
+  "Apply Block": {
+    "prefix": "apply",
+    "description": "Apply block",
+    "body": [
+      "apply {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "If Statement": {
+    "prefix": "if",
+    "description": "If statement",
+    "body": [
+      "if (${1:condition}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "If-Else Statement": {
+    "prefix": "ifelse",
+    "description": "If-else statement",
+    "body": [
+      "if (${1:condition}) {",
+      "\t$2",
+      "} else {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Include": {
+    "prefix": "#include",
+    "description": "Include a P4 header file",
+    "body": [
+      "#include <${1|core.p4,v1model.p4,psa.p4,tna.p4|}>"
+    ]
+  },
+  "P4_16 Boilerplate": {
+    "prefix": "p4program",
+    "description": "Full P4_16 v1model program skeleton",
+    "body": [
+      "#include <core.p4>",
+      "#include <v1model.p4>",
+      "",
+      "/*",
+      " * ${1:Program description}",
+      " */",
+      "",
+      "header ethernet_t {",
+      "\tbit<48> dstAddr;",
+      "\tbit<48> srcAddr;",
+      "\tbit<16> etherType;",
+      "}",
+      "",
+      "struct metadata_t {",
+      "}",
+      "",
+      "struct headers_t {",
+      "\tethernet_t ethernet;",
+      "}",
+      "",
+      "parser MyParser(packet_in pkt,",
+      "                out headers_t hdr,",
+      "                inout metadata_t meta,",
+      "                inout standard_metadata_t standard_metadata) {",
+      "\tstate start {",
+      "\t\tpkt.extract(hdr.ethernet);",
+      "\t\ttransition accept;",
+      "\t}",
+      "}",
+      "",
+      "control MyVerifyChecksum(inout headers_t hdr, inout metadata_t meta) {",
+      "\tapply { }",
+      "}",
+      "",
+      "control MyIngress(inout headers_t hdr,",
+      "                  inout metadata_t meta,",
+      "                  inout standard_metadata_t standard_metadata) {",
+      "\tapply {",
+      "\t\t$0",
+      "\t}",
+      "}",
+      "",
+      "control MyEgress(inout headers_t hdr,",
+      "                 inout metadata_t meta,",
+      "                 inout standard_metadata_t standard_metadata) {",
+      "\tapply { }",
+      "}",
+      "",
+      "control MyComputeChecksum(inout headers_t hdr, inout metadata_t meta) {",
+      "\tapply { }",
+      "}",
+      "",
+      "control MyDeparser(packet_out pkt, in headers_t hdr) {",
+      "\tapply {",
+      "\t\tpkt.emit(hdr.ethernet);",
+      "\t}",
+      "}",
+      "",
+      "V1Switch(",
+      "\tMyParser(),",
+      "\tMyVerifyChecksum(),",
+      "\tMyIngress(),",
+      "\tMyEgress(),",
+      "\tMyComputeChecksum(),",
+      "\tMyDeparser()",
+      ") main;"
+    ]
+  },
+  "Const Declaration": {
+    "prefix": "const",
+    "description": "Declare a constant",
+    "body": [
+      "const ${1:bit<${2:16}>} ${3:NAME} = ${4:value};"
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "name": "p4-language-support",
+  "displayName": "P4 Language Support",
+  "description": "Syntax highlighting, diagnostics, and language support for P4 (P4_16 and P4_14)",
+  "version": "0.1.0",
+  "publisher": "Henghua Zhang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhh2001/vscode-p4-language"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "keywords": [
+    "p4",
+    "p4-16",
+    "p4_16",
+    "network",
+    "dataplane",
+    "tofino",
+    "bmv2"
+  ],
+  "activationEvents": [
+    "onLanguage:p4"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "p4",
+        "aliases": [
+          "P4",
+          "p4",
+          "P4_16"
+        ],
+        "extensions": [
+          ".p4",
+          ".p4_14"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "p4info",
+        "aliases": [
+          "P4Info"
+        ],
+        "extensions": [
+          ".p4info"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "p4",
+        "scopeName": "source.p4",
+        "path": "./syntaxes/p4.tmLanguage.json"
+      },
+      {
+        "language": "p4info",
+        "scopeName": "source.p4",
+        "path": "./syntaxes/p4.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "p4",
+        "path": "./snippets/p4.json"
+      }
+    ],
+    "configuration": {
+      "title": "P4 Language",
+      "properties": {
+        "p4.compilerPath": {
+          "type": "string",
+          "default": "p4c",
+          "description": "Path to the p4c compiler executable"
+        },
+        "p4.compilerArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "--parse-only"
+          ],
+          "description": "Additional arguments to pass to p4c"
+        },
+        "p4.target": {
+          "type": "string",
+          "enum": [
+            "v1model",
+            "psa",
+            "tna"
+          ],
+          "default": "v1model",
+          "description": "P4 architecture target"
+        },
+        "p4.enableCompilerDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable diagnostics from the p4c compiler"
+        },
+        "p4.compilerTimeout": {
+          "type": "number",
+          "default": 10000,
+          "description": "Timeout for p4c compiler execution in milliseconds"
+        },
+        "p4.lint.level": {
+          "type": "string",
+          "enum": [
+            "off",
+            "basic",
+            "full"
+          ],
+          "default": "full",
+          "description": "Lint level: off disables all, basic enables only basic rules, full enables all rules"
+        },
+        "p4.lint.disabledRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "List of diagnostic rule codes to disable (e.g. [\"P4203\", \"P4503\"])"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --target=es2020 --sourcemap",
+    "watch": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --target=es2020 --sourcemap --watch",
+    "package": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --target=es2020 --minify",
+    "vsce:package": "npm run package && npx @vscode/vsce package",
+    "lint": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && npx mocha --ui tdd 'out-test/src/test/suite/**/*.test.js'",
+    "pretest": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/test-electron": "^2.3.8",
+    "@vscode/vsce": "^2.22.0",
+    "esbuild": "^0.19.0",
+    "mocha": "^10.2.0",
+    "typescript": "^5.3.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
+  }
+}
